@@ -1,0 +1,15 @@
+{
+	"fixed": {
+		"file_version": "1.0.0"
+	},
+	"info": {
+		"0000": {
+			"ProductVersion": "1.0.0",
+			"CompanyName": "BlakeLi",
+			"FileDescription": "Generate beautiful app icons with AI",
+			"LegalCopyright": "(c) 2025, BlakeLi",
+			"ProductName": "AIcon",
+			"Comments": "App Icon Generator powered by AI"
+		}
+	}
+}

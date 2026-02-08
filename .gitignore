@@ -1,0 +1,33 @@
+# Build artifacts
+.task
+bin/
+frontend/dist
+frontend/node_modules
+frontend/bindings
+*.syso
+
+# Force include build config (overrides global gitignore)
+!build/
+
+# Platform build
+build/linux/appimage/build
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+
+# Database
+*.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Development plans
+plans/
+
+# Logs
+*.log

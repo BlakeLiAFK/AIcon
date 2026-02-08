@@ -1,0 +1,130 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+env:
+  GO_VERSION: '1.24'
+  NODE_VERSION: '20'
+  WAILS_VERSION: 'v3.0.0-alpha.36'
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install build tools
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
+          go install github.com/go-task/task/v3/cmd/task@latest
+
+      - name: Build macOS app
+        run: task darwin:package
+
+      - name: Package
+        run: |
+          cd bin
+          zip -r -y ../AIcon-macOS-arm64.zip AIcon.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AIcon-macOS-arm64
+          path: AIcon-macOS-arm64.zip
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install build tools
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
+          go install github.com/go-task/task/v3/cmd/task@latest
+
+      - name: Build Windows exe
+        run: task windows:build PRODUCTION=true
+
+      - name: Package
+        run: Compress-Archive -Path bin/AIcon.exe -DestinationPath AIcon-Windows-amd64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AIcon-Windows-amd64
+          path: AIcon-Windows-amd64.zip
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+
+      - name: Install build tools
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
+          go install github.com/go-task/task/v3/cmd/task@latest
+
+      - name: Build Linux binary
+        run: task linux:build PRODUCTION=true
+
+      - name: Package
+        run: |
+          cd bin
+          tar czf ../AIcon-Linux-amd64.tar.gz AIcon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AIcon-Linux-amd64
+          path: AIcon-Linux-amd64.tar.gz
+
+  release:
+    needs: [build-macos, build-windows, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            artifacts/AIcon-macOS-arm64/AIcon-macOS-arm64.zip
+            artifacts/AIcon-Windows-amd64/AIcon-Windows-amd64.zip
+            artifacts/AIcon-Linux-amd64/AIcon-Linux-amd64.tar.gz
