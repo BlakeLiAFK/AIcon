@@ -76,6 +76,7 @@ func migrate() error {
 			category    TEXT NOT NULL,
 			prompt_tmpl TEXT NOT NULL,
 			tags        TEXT DEFAULT '',
+			params      TEXT DEFAULT '',
 			is_builtin  INTEGER DEFAULT 0,
 			created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
 		)`,
@@ -91,6 +92,7 @@ func migrate() error {
 		"ALTER TABLE history ADD COLUMN thinking_text TEXT DEFAULT ''",
 		"ALTER TABLE history ADD COLUMN latency_ms INTEGER DEFAULT 0",
 		"ALTER TABLE history ADD COLUMN image_size INTEGER DEFAULT 0",
+		"ALTER TABLE presets ADD COLUMN params TEXT DEFAULT ''",
 	}
 	for _, m := range alterMigrations {
 		db.Exec(m) // 忽略错误（列已存在时会报错，这是正常的）
