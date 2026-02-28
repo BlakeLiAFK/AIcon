@@ -22,3 +22,8 @@ func (s *PresetService) GetByCategory(category string) ([]database.Preset, error
 func (s *PresetService) GetCategories() []preset.Category {
 	return preset.GetCategories()
 }
+
+// GetGlobalParams 获取全局参数定义 JSON
+func (s *PresetService) GetGlobalParams() string {
+	return preset.GetGlobalParams()
+}
