@@ -21,5 +21,6 @@ type Preset struct {
 	Category   string `json:"category"`
 	PromptTmpl string `json:"promptTmpl"`
 	Tags       string `json:"tags"`
+	Params     string `json:"params"`
 	IsBuiltin  int    `json:"isBuiltin"`
 }
