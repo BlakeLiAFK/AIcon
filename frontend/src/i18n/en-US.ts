@@ -31,7 +31,11 @@ export default {
     seconds: 's',
     latency: 'Latency',
     errorOccurred: 'Generation Failed',
-    viewPrompt: 'View Full Prompt'
+    viewPrompt: 'View Full Prompt',
+    paramAdjust: 'Parameters',
+    paramStyle: 'Style Parameters',
+    paramGlobal: 'Global Parameters',
+    paramReset: 'Reset'
   },
   export: {
     title: 'Export Icon Resources',
@@ -90,6 +94,14 @@ export default {
     googleSection: 'Google Gemini',
     openrouterSection: 'OpenRouter',
     customSection: 'Custom Provider'
+  },
+  timeline: {
+    empty: 'Generated icons will appear here',
+    generating: 'Generating',
+    completed: 'Completed',
+    failed: 'Failed',
+    retry: 'Retry',
+    dismiss: 'Dismiss'
   },
   message: {
     error: 'Error',

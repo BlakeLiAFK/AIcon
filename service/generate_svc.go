@@ -29,32 +29,23 @@ type GenerateResult struct {
 	LatencyMs    int64  `json:"latencyMs"`
 }
 
-// Generate 生成图标
-func (s *GenerateService) Generate(prompt string) (*GenerateResult, error) {
+// Generate 生成图标（taskID 用于事件路由，支持并发）
+func (s *GenerateService) Generate(taskID string, prompt string) (*GenerateResult, error) {
 	ctx := context.Background()
 	startTime := time.Now()
 
-	// 通过 Wails 事件推送推理文本到前端
+	// 通过 Wails 事件推送推理文本到前端（携带 taskID）
 	app := application.Get()
 	onThinking := func(text string) {
 		if app != nil {
-			app.Event.Emit("generate:thinking", text)
+			app.Event.Emit("generate:thinking", taskID, text)
 		}
-	}
-
-	// 通知前端开始生成
-	if app != nil {
-		app.Event.Emit("generate:started")
 	}
 
 	result, err := generator.Generate(ctx, prompt, onThinking)
 	latencyMs := time.Since(startTime).Milliseconds()
 
 	if err != nil {
-		// 通知前端生成失败
-		if app != nil {
-			app.Event.Emit("generate:error", err.Error())
-		}
 		return nil, err
 	}
 
@@ -87,11 +78,6 @@ func (s *GenerateService) Generate(prompt string) (*GenerateResult, error) {
 
 	historyID, _ := res.LastInsertId()
 	b64 := base64.StdEncoding.EncodeToString(result.ImageData)
-
-	// 通知前端生成完成
-	if app != nil {
-		app.Event.Emit("generate:completed", latencyMs)
-	}
 
 	return &GenerateResult{
 		ImageBase64:  b64,

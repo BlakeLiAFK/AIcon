@@ -31,7 +31,11 @@ export default {
     seconds: '\u79d2',
     latency: '\u8017\u65f6',
     errorOccurred: '\u751f\u6210\u5931\u8d25',
-    viewPrompt: '\u67e5\u770b\u5b8c\u6574 Prompt'
+    viewPrompt: '\u67e5\u770b\u5b8c\u6574 Prompt',
+    paramAdjust: '\u53c2\u6570\u8c03\u8282',
+    paramStyle: '\u98ce\u683c\u53c2\u6570',
+    paramGlobal: '\u901a\u7528\u53c2\u6570',
+    paramReset: '\u91cd\u7f6e'
   },
   export: {
     title: '\u5bfc\u51fa\u56fe\u6807\u8d44\u6e90',
@@ -90,6 +94,14 @@ export default {
     googleSection: 'Google Gemini',
     openrouterSection: 'OpenRouter',
     customSection: '\u81ea\u5b9a\u4e49\u4f9b\u5e94\u5546'
+  },
+  timeline: {
+    empty: '\u751f\u6210\u7684\u56fe\u6807\u5c06\u663e\u793a\u5728\u8fd9\u91cc',
+    generating: '\u751f\u6210\u4e2d',
+    completed: '\u5df2\u5b8c\u6210',
+    failed: '\u5931\u8d25',
+    retry: '\u91cd\u8bd5',
+    dismiss: '\u5173\u95ed'
   },
   message: {
     error: '\u9519\u8bef',

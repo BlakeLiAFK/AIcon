@@ -52,18 +52,8 @@ async function handleDelete(id: number) {
 }
 
 async function handleReuse(item: HistoryItem) {
-  store.currentPrompt = item.prompt
+  store.setReusePrompt(item.prompt)
   router.push({ name: 'generate' })
-}
-
-async function handleView(item: HistoryItem) {
-  try {
-    const b64 = await HistoryService.GetImageBase64(item.id)
-    store.setImage(b64, item.id)
-    router.push({ name: 'generate' })
-  } catch (e: any) {
-    message.error(e?.message || String(e))
-  }
 }
 
 function handleExport(id: number) {
@@ -102,7 +92,7 @@ function formatLatency(ms: number): string {
 
     <NGrid v-else :x-gap="12" :y-gap="12" :cols="4" responsive="screen" :item-responsive="true">
       <NGridItem v-for="item in items" :key="item.id" span="0:4 640:2 1024:1">
-        <NCard size="small" hoverable style="cursor: pointer;" @click="handleView(item)">
+        <NCard size="small" hoverable style="cursor: pointer;" @click="handleDetail(item)">
           <div style="text-align: center; padding: 8px 0;">
             <NImage
               v-if="item.thumbBase64"
