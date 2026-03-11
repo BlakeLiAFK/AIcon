@@ -5,6 +5,8 @@ export type TaskStatus = 'generating' | 'completed' | 'failed'
 export interface GenerateTask {
   id: string
   prompt: string
+  assetType: string
+  targetSpec: string
   status: TaskStatus
   // 推理文本（流式追加）
   thinkingText: string

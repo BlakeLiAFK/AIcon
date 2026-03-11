@@ -7,7 +7,10 @@ import (
 
 // GenerateRequest 生成请求
 type GenerateRequest struct {
-	Prompt string `json:"prompt"`
+	Prompt      string   `json:"prompt"`
+	RefImages   [][]byte `json:"refImages,omitempty"`   // 参考图原始数据（可选）
+	AspectRatio string   `json:"aspectRatio,omitempty"` // 宽高比：1:1 3:4 4:3 9:16 16:9
+	AssetType   string   `json:"assetType,omitempty"`   // 素材类型：icon banner screenshot
 }
 
 // GenerateResult 生成结果
@@ -21,6 +24,44 @@ type GenerateResult struct {
 type Provider interface {
 	Name() string
 	GenerateImage(ctx context.Context, req GenerateRequest, onThinking func(string)) (*GenerateResult, error)
+}
+
+// BuildAssetPrompt 构造应用商店素材 prompt
+// assetType: "banner" | "screenshot"
+// hasRefImage: 是否有参考图
+func BuildAssetPrompt(userPrompt string, assetType string, hasRefImage bool) string {
+	switch assetType {
+	case "screenshot":
+		if hasRefImage {
+			return fmt.Sprintf(
+				"Using the provided image as the app screenshot content, create a professional app store "+
+					"marketing graphic. Place the screenshot content clearly visible within the design. "+
+					"Add a stylish background, decorative elements, and optionally a subtle device frame. "+
+					"Make it visually compelling and suitable for app store submission. "+
+					"STRICT RULE: Keep the app interface content readable. No additional text overlays. "+
+					"Style specification: %s",
+				userPrompt,
+			)
+		}
+		return fmt.Sprintf(
+			"Create a professional app store screenshot mockup in portrait orientation. "+
+				"Design a polished marketing graphic that looks like a real app screen with engaging visual style. "+
+				"Include clean UI elements, appealing background, and compelling composition. "+
+				"Suitable for app store submission. No watermarks. "+
+				"Style specification: %s",
+			userPrompt,
+		)
+	default: // "banner", "feature"
+		return fmt.Sprintf(
+			"Create a wide-format marketing banner graphic in landscape/widescreen orientation. "+
+				"Abstract composition with professional visual design. "+
+				"STRICT RULE: No text, no letters, no words, no UI mockups, no phone frames, no human faces. "+
+				"Pure visual and abstract graphic elements only. "+
+				"Professional SaaS / tech product aesthetic. "+
+				"Design specification: %s",
+			userPrompt,
+		)
+	}
 }
 
 // BuildIconPrompt 构造图标生成 prompt，统一添加约束

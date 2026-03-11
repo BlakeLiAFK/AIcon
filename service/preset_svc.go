@@ -27,3 +27,13 @@ func (s *PresetService) GetCategories() []preset.Category {
 func (s *PresetService) GetGlobalParams() string {
 	return preset.GetGlobalParams()
 }
+
+// GetAssetPresets 按素材类型获取预设（banner/screenshot）
+func (s *PresetService) GetAssetPresets(assetType string) ([]database.Preset, error) {
+	return preset.GetByAssetType(assetType)
+}
+
+// GetAssetCategories 按素材类型获取分类列表
+func (s *PresetService) GetAssetCategories(assetType string) []preset.Category {
+	return preset.GetCategoriesByAssetType(assetType)
+}

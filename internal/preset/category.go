@@ -59,3 +59,39 @@ func GetCategories() []Category {
 		{Key: "pattern", NameZh: "图案", NameEn: "Pattern"},
 	}
 }
+
+// GetBannerCategories 获取 banner 素材的分类列表
+func GetBannerCategories() []Category {
+	return []Category{
+		{Key: "abstract", NameZh: "抽象", NameEn: "Abstract"},
+		{Key: "tech", NameZh: "科技", NameEn: "Tech"},
+		{Key: "gradient", NameZh: "渐变", NameEn: "Gradient"},
+		{Key: "minimal", NameZh: "极简", NameEn: "Minimal"},
+		{Key: "geometric", NameZh: "几何", NameEn: "Geometric"},
+		{Key: "dark", NameZh: "暗色", NameEn: "Dark"},
+		{Key: "glow", NameZh: "发光", NameEn: "Glow"},
+	}
+}
+
+// GetScreenshotCategories 获取 screenshot 素材的分类列表
+func GetScreenshotCategories() []Category {
+	return []Category{
+		{Key: "clean", NameZh: "简洁", NameEn: "Clean"},
+		{Key: "gradient", NameZh: "渐变", NameEn: "Gradient"},
+		{Key: "dark", NameZh: "暗色", NameEn: "Dark"},
+		{Key: "minimal", NameZh: "极简", NameEn: "Minimal"},
+		{Key: "scene", NameZh: "场景", NameEn: "Scene"},
+	}
+}
+
+// GetCategoriesByAssetType 根据素材类型返回对应分类
+func GetCategoriesByAssetType(assetType string) []Category {
+	switch assetType {
+	case "banner":
+		return GetBannerCategories()
+	case "screenshot":
+		return GetScreenshotCategories()
+	default:
+		return GetCategories()
+	}
+}

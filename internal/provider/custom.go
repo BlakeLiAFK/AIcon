@@ -3,6 +3,7 @@ package provider
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -24,17 +25,43 @@ func (c *CustomProvider) GenerateImage(ctx context.Context, req GenerateRequest,
 		return nil, fmt.Errorf("custom provider requires api_url and model")
 	}
 
-	iconPrompt := BuildIconPrompt(req.Prompt)
-
-	body := orRequest{
-		Model: c.Model,
-		Messages: []orMessage{
-			{Role: "user", Content: iconPrompt},
-		},
-		Modalities: []string{"image", "text"},
+	// 根据素材类型选择 prompt 构建方式
+	var prompt string
+	if req.AssetType == "" || req.AssetType == "icon" {
+		prompt = BuildIconPrompt(req.Prompt)
+	} else {
+		prompt = BuildAssetPrompt(req.Prompt, req.AssetType, len(req.RefImages) > 0)
 	}
 
-	jsonData, err := json.Marshal(body)
+	var jsonData []byte
+	var err error
+
+	if len(req.RefImages) > 0 {
+		// 有参考图：使用 multimodal 格式，content 为数组
+		parts := []orContentPart{{Type: "text", Text: prompt}}
+		for _, refImg := range req.RefImages {
+			dataURL := "data:image/png;base64," + base64.StdEncoding.EncodeToString(refImg)
+			parts = append(parts, orContentPart{
+				Type:     "image_url",
+				ImageURL: &orImageURL{URL: dataURL},
+			})
+		}
+		multiReq := orRequestMulti{
+			Model:      c.Model,
+			Messages:   []orMessageMulti{{Role: "user", Content: parts}},
+			Modalities: []string{"image", "text"},
+		}
+		jsonData, err = json.Marshal(multiReq)
+	} else {
+		// 纯文本格式（原有逻辑）
+		body := orRequest{
+			Model:      c.Model,
+			Messages:   []orMessage{{Role: "user", Content: prompt}},
+			Modalities: []string{"image", "text"},
+		}
+		jsonData, err = json.Marshal(body)
+	}
+
 	if err != nil {
 		return nil, fmt.Errorf("marshal request: %w", err)
 	}

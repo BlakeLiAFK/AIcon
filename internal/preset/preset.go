@@ -38,6 +38,8 @@ func init() {
 	BuiltinPresets = append(BuiltinPresets, designTemplates()...)
 	BuiltinPresets = append(BuiltinPresets, artTemplates()...)
 	BuiltinPresets = append(BuiltinPresets, themeTemplates()...)
+	BuiltinPresets = append(BuiltinPresets, bannerTemplates()...)
+	BuiltinPresets = append(BuiltinPresets, screenshotTemplates()...)
 
 	// 压缩所有 params JSON 中的多余空白
 	for i := range BuiltinPresets {
@@ -72,7 +74,7 @@ func InitBuiltinPresets() error {
 	}
 
 	stmt, err := tx.Prepare(
-		"INSERT INTO presets (name_zh, name_en, category, prompt_tmpl, tags, params, is_builtin) VALUES (?, ?, ?, ?, ?, ?, 1)",
+		"INSERT INTO presets (name_zh, name_en, category, asset_type, prompt_tmpl, tags, params, is_builtin) VALUES (?, ?, ?, ?, ?, ?, ?, 1)",
 	)
 	if err != nil {
 		return err
@@ -80,7 +82,7 @@ func InitBuiltinPresets() error {
 	defer stmt.Close()
 
 	for _, p := range BuiltinPresets {
-		if _, err := stmt.Exec(p.NameZh, p.NameEn, p.Category, p.PromptTmpl, p.Tags, p.Params); err != nil {
+		if _, err := stmt.Exec(p.NameZh, p.NameEn, p.Category, p.AssetType, p.PromptTmpl, p.Tags, p.Params); err != nil {
 			return err
 		}
 	}
@@ -91,7 +93,7 @@ func InitBuiltinPresets() error {
 func GetAll() ([]database.Preset, error) {
 	db := database.DB()
 	rows, err := db.Query(
-		"SELECT id, name_zh, name_en, category, prompt_tmpl, tags, params, is_builtin FROM presets ORDER BY is_builtin DESC, id ASC",
+		"SELECT id, name_zh, name_en, category, asset_type, prompt_tmpl, tags, params, is_builtin FROM presets ORDER BY is_builtin DESC, id ASC",
 	)
 	if err != nil {
 		return nil, err
@@ -101,7 +103,7 @@ func GetAll() ([]database.Preset, error) {
 	var presets []database.Preset
 	for rows.Next() {
 		var p database.Preset
-		if err := rows.Scan(&p.ID, &p.NameZh, &p.NameEn, &p.Category, &p.PromptTmpl, &p.Tags, &p.Params, &p.IsBuiltin); err != nil {
+		if err := rows.Scan(&p.ID, &p.NameZh, &p.NameEn, &p.Category, &p.AssetType, &p.PromptTmpl, &p.Tags, &p.Params, &p.IsBuiltin); err != nil {
 			continue
 		}
 		presets = append(presets, p)
@@ -113,7 +115,7 @@ func GetAll() ([]database.Preset, error) {
 func GetByCategory(category string) ([]database.Preset, error) {
 	db := database.DB()
 	rows, err := db.Query(
-		"SELECT id, name_zh, name_en, category, prompt_tmpl, tags, params, is_builtin FROM presets WHERE category = ? ORDER BY id ASC",
+		"SELECT id, name_zh, name_en, category, asset_type, prompt_tmpl, tags, params, is_builtin FROM presets WHERE category = ? ORDER BY id ASC",
 		category,
 	)
 	if err != nil {
@@ -124,7 +126,30 @@ func GetByCategory(category string) ([]database.Preset, error) {
 	var presets []database.Preset
 	for rows.Next() {
 		var p database.Preset
-		if err := rows.Scan(&p.ID, &p.NameZh, &p.NameEn, &p.Category, &p.PromptTmpl, &p.Tags, &p.Params, &p.IsBuiltin); err != nil {
+		if err := rows.Scan(&p.ID, &p.NameZh, &p.NameEn, &p.Category, &p.AssetType, &p.PromptTmpl, &p.Tags, &p.Params, &p.IsBuiltin); err != nil {
+			continue
+		}
+		presets = append(presets, p)
+	}
+	return presets, nil
+}
+
+// GetByAssetType 按素材类型获取预设
+func GetByAssetType(assetType string) ([]database.Preset, error) {
+	db := database.DB()
+	rows, err := db.Query(
+		"SELECT id, name_zh, name_en, category, asset_type, prompt_tmpl, tags, params, is_builtin FROM presets WHERE asset_type = ? ORDER BY is_builtin DESC, id ASC",
+		assetType,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var presets []database.Preset
+	for rows.Next() {
+		var p database.Preset
+		if err := rows.Scan(&p.ID, &p.NameZh, &p.NameEn, &p.Category, &p.AssetType, &p.PromptTmpl, &p.Tags, &p.Params, &p.IsBuiltin); err != nil {
 			continue
 		}
 		presets = append(presets, p)

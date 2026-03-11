@@ -12,12 +12,21 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  export: [historyId: number]
+  export: [historyId: number, assetType: string, targetSpec: string]
   retry: [prompt: string]
   remove: [taskId: string]
 }>()
 
 const { t } = useI18n()
+
+// 根据素材类型决定预览尺寸
+const previewSize = computed(() => {
+  switch (props.task.assetType) {
+    case 'banner':     return { width: 160, height: 80,  radius: '6px' }
+    case 'screenshot': return { width: 60,  height: 106, radius: '8px' }
+    default:           return { width: 96,  height: 96,  radius: '16px' }
+  }
+})
 
 const statusColor = computed(() => {
   switch (props.task.status) {
@@ -83,13 +92,15 @@ const promptSummary = computed(() => {
         <div class="completed-body">
           <NImage
             :src="'data:image/png;base64,' + task.imageBase64"
-            :width="96"
-            style="border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.1);"
+            :width="previewSize.width"
+            :height="previewSize.height"
+            object-fit="cover"
+            :style="`border-radius: ${previewSize.radius}; box-shadow: 0 2px 12px rgba(0,0,0,0.1); flex-shrink: 0;`"
           />
           <div class="completed-info">
             <div class="prompt-summary">{{ promptSummary }}</div>
             <NSpace size="small" style="margin-top: 8px;">
-              <NButton size="tiny" type="primary" @click="emit('export', task.historyId)">
+              <NButton size="tiny" type="primary" @click="emit('export', task.historyId, task.assetType, task.targetSpec)">
                 {{ t('generate.export') }}
               </NButton>
               <NButton size="tiny" @click="emit('retry', task.prompt)">

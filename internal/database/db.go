@@ -93,6 +93,10 @@ func migrate() error {
 		"ALTER TABLE history ADD COLUMN latency_ms INTEGER DEFAULT 0",
 		"ALTER TABLE history ADD COLUMN image_size INTEGER DEFAULT 0",
 		"ALTER TABLE presets ADD COLUMN params TEXT DEFAULT ''",
+		"ALTER TABLE history ADD COLUMN asset_type TEXT DEFAULT 'icon'",
+		"ALTER TABLE history ADD COLUMN aspect_ratio TEXT DEFAULT '1:1'",
+		"ALTER TABLE history ADD COLUMN target_spec TEXT DEFAULT ''",
+		"ALTER TABLE presets ADD COLUMN asset_type TEXT DEFAULT 'icon'",
 	}
 	for _, m := range alterMigrations {
 		db.Exec(m) // 忽略错误（列已存在时会报错，这是正常的）

@@ -10,10 +10,12 @@ export const useGenerateStore = defineStore('generate', () => {
   let timerId: ReturnType<typeof setInterval> | null = null
 
   // 创建新任务
-  function createTask(id: string, prompt: string): GenerateTask {
+  function createTask(id: string, prompt: string, assetType: string = 'icon', targetSpec: string = ''): GenerateTask {
     const task: GenerateTask = {
       id,
       prompt,
+      assetType,
+      targetSpec,
       status: 'generating',
       thinkingText: '',
       imageBase64: '',

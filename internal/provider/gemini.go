@@ -79,16 +79,39 @@ func (g *GeminiProvider) GenerateImage(ctx context.Context, req GenerateRequest,
 		model = "gemini-2.5-flash-image"
 	}
 
-	iconPrompt := BuildIconPrompt(req.Prompt)
+	// 根据素材类型选择 prompt 构建方式
+	var prompt string
+	if req.AssetType == "" || req.AssetType == "icon" {
+		prompt = BuildIconPrompt(req.Prompt)
+	} else {
+		prompt = BuildAssetPrompt(req.Prompt, req.AssetType, len(req.RefImages) > 0)
+	}
+
+	// 构建 parts（文本 + 可选参考图）
+	parts := []geminiPart{{Text: prompt}}
+	for _, refImg := range req.RefImages {
+		parts = append(parts, geminiPart{
+			InlineData: &geminiInline{
+				MimeType: "image/png",
+				Data:     base64.StdEncoding.EncodeToString(refImg),
+			},
+		})
+	}
+
+	// 确定宽高比，默认 1:1
+	aspectRatio := req.AspectRatio
+	if aspectRatio == "" {
+		aspectRatio = "1:1"
+	}
 
 	body := geminiRequest{
 		Contents: []geminiContent{
-			{Parts: []geminiPart{{Text: iconPrompt}}},
+			{Parts: parts},
 		},
 		GenerationConfig: &geminiGenConfig{
 			ResponseModalities: []string{"TEXT", "IMAGE"},
 			ImageConfig: &geminiImgConfig{
-				AspectRatio: "1:1",
+				AspectRatio: aspectRatio,
 			},
 		},
 	}
