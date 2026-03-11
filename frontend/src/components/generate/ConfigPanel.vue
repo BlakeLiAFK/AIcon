@@ -61,23 +61,16 @@ const isIconMode = computed(() => props.config.assetType.value === 'icon')
         class="provider-select"
         @update:value="config.handleProviderChange"
       />
-      <!-- Google / OpenRouter：下拉模型选择 -->
+      <!-- 模型选择：下拉预设 + 可自由输入 -->
       <NSelect
-        v-if="config.activeProvider.value !== 'custom'"
         :value="config.activeModel.value"
         :options="config.modelOptions.value"
         size="small"
         class="model-select"
+        filterable
+        tag
+        :placeholder="config.activeProvider.value === 'custom' ? '输入模型名' : '选择或输入模型'"
         @update:value="config.handleModelChange"
-      />
-      <!-- Custom：只读显示模型名 -->
-      <NInput
-        v-else
-        :value="config.activeModel.value || '-'"
-        :disabled="true"
-        size="small"
-        class="model-select"
-        placeholder="在设置中配置"
       />
     </div>
 

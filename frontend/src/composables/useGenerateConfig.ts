@@ -86,6 +86,8 @@ export function useGenerateConfig() {
   const modelOptions = computed(() => {
     if (activeProvider.value === 'google') return geminiModels
     if (activeProvider.value === 'openrouter') return openrouterModels
+    // Custom：若已有配置模型则作为选项展示，否则返回空（用户自由输入）
+    if (activeModel.value) return [{ label: activeModel.value, value: activeModel.value }]
     return []
   })
 
